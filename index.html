@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mike Voice Recorder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="login-screen">
+        <h2>Login</h2>
+        <form id="login-form">
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit">Login</button>
+        </form>
+    </div>
+
+    <div id="app-screen" style="display:none;">
+        <header>
+            <h1>Mike</h1>
+        </header>
+        <section id="mike-section">
+            <img id="mike-img" src="https://via.placeholder.com/300x200?text=Mike" alt="Mike">
+            <button id="record-btn">Start Recording</button>
+        </section>
+        <section id="notes-section">
+            <h2>Notes</h2>
+            <ul id="notes-list"></ul>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
