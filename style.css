@@ -250,32 +250,30 @@ body::before {
 }
 
 .btn-record {
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
+    width: 170px;
+    height: 56px;
+    border-radius: 28px;
     border: none;
     background: var(--surface-hover);
     color: var(--text);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 0.75rem;
     cursor: pointer;
     position: relative;
     overflow: hidden;
     box-shadow: 0 4px 20px rgba(0,0,0,0.3);
     transition: all 0.2s;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
 .btn-record svg {
-    width: 30px;
-    height: 30px;
-}
-
-.btn-text {
-    font-size: 0.875rem;
-    font-weight: 500;
+    width: 24px;
+    height: 24px;
 }
 
 .btn-record.recording {
@@ -296,7 +294,7 @@ body::before {
 }
 
 .btn-record:active:not(.recording) {
-    transform: scale(0.95);
+    transform: scale(0.97);
 }
 
 /* ---------- Notes ---------- */
@@ -334,14 +332,13 @@ body::before {
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 1rem 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    transition: transform 0.2s, border-color 0.2s;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, background 0.2s;
 }
 
 .note-item:hover {
     border-color: var(--accent);
+    background: #242424;
     transform: translateY(-2px);
 }
 
@@ -353,6 +350,7 @@ body::before {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    margin-bottom: 0.25rem;
 }
 
 .note-text {
@@ -360,6 +358,7 @@ body::before {
     color: var(--text-muted);
     word-break: break-word;
     line-height: 1.4;
+    margin-bottom: 0.5rem;
 }
 
 .note-meta {
@@ -368,7 +367,6 @@ body::before {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 0.25rem;
 }
 
 .note-actions {
@@ -457,6 +455,132 @@ body::before {
 .toast.show {
     transform: translateX(-50%) translateY(0);
     opacity: 1;
+}
+
+/* ---------- Modal ---------- */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 1;
+}
+
+.modal-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 480px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    animation: modal-slide 0.3s ease-out;
+}
+
+@keyframes modal-slide {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+}
+
+.modal-close:hover {
+    color: var(--text);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.modal-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    margin-bottom: 1rem;
+}
+
+.modal-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+}
+
+.modal-actions {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+
+.btn-outline {
+    flex: 1;
+    padding: 0.875rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-outline:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.btn-delete-outline {
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+.btn-delete-outline:hover {
+    background: var(--danger);
+    color: #fff;
 }
 
 /* ---------- Responsive ---------- */

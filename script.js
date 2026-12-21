@@ -22,6 +22,19 @@ const keyInput = document.getElementById('groq-key');
 const keyIndicator = document.getElementById('key-indicator');
 const toastEl = document.getElementById('toast');
 
+// Modal
+const modal = document.getElementById('note-modal');
+const modalBackdrop = document.getElementById('modal-backdrop');
+const modalClose = document.getElementById('modal-close');
+const modalTitle = document.getElementById('modal-title');
+const modalText = document.getElementById('modal-text');
+const modalDate = document.getElementById('modal-date');
+const modalLength = document.getElementById('modal-length');
+const modalCopy = document.getElementById('modal-copy');
+const modalDelete = document.getElementById('modal-delete');
+
+let currentModalNoteId = null;
+
 let mediaRecorder;
 let audioChunks = [];
 
@@ -137,12 +150,34 @@ function deleteNote(id) {
     localStorage.setItem('parking_lot_notes', JSON.stringify(notes));
     renderNotes();
     showToast('Note deleted');
+    closeModal();
 }
 
 function copyNote(text) {
     navigator.clipboard.writeText(text).then(() => {
         showToast('Copied to clipboard');
     });
+}
+
+function openNote(id) {
+    const notes = JSON.parse(localStorage.getItem('parking_lot_notes') || '[]');
+    const note = notes.find((n) => n.id === id);
+    if (!note) return;
+
+    currentModalNoteId = id;
+    modalTitle.textContent = note.title;
+    modalText.textContent = note.text;
+    modalDate.textContent = new Date(note.createdAt).toLocaleString();
+    modalLength.textContent = `${note.text.length} characters`;
+
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+    modal.style.display = 'none';
+    currentModalNoteId = null;
+    document.body.style.overflow = '';
 }
 
 function renderNotes() {
@@ -161,17 +196,39 @@ function renderNotes() {
     notes.forEach((note) => {
         const li = document.createElement('li');
         li.className = 'note-item';
+        li.dataset.id = note.id;
+
         li.innerHTML = `
             <div class="note-title">${escapeHtml(note.title)}</div>
             <div class="note-text">${escapeHtml(note.text)}</div>
             <div class="note-meta">
                 <span>${new Date(note.createdAt).toLocaleString()}</span>
                 <div class="note-actions">
-                    <button class="btn-copy" title="Copy" onclick="copyNote(${JSON.stringify(note.text)})">⧉</button>
-                    <button class="btn-delete" title="Delete" onclick="deleteNote(${note.id})">×</button>
+                    <button class="btn-copy" data-text="${escapeHtmlAttribute(note.text)}" title="Copy">⧉</button>
+                    <button class="btn-delete" data-id="${note.id}" title="Delete">×</button>
                 </div>
             </div>
         `;
+
+        // Click on note item opens detail modal (but not on buttons)
+        li.addEventListener('click', (e) => {
+            if (!e.target.closest('.note-actions')) {
+                openNote(note.id);
+            }
+        });
+
+        // Copy button
+        li.querySelector('.btn-copy').addEventListener('click', (e) => {
+            e.stopPropagation();
+            copyNote(note.text);
+        });
+
+        // Delete button
+        li.querySelector('.btn-delete').addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteNote(note.id);
+        });
+
         notesList.appendChild(li);
     });
 }
@@ -182,13 +239,40 @@ function escapeHtml(str) {
     return div.innerHTML;
 }
 
+function escapeHtmlAttribute(str) {
+    return str.replace(/"/g, '&quot;');
+}
+
+// ---------- Modal handlers ----------
+modalClose.addEventListener('click', closeModal);
+modalBackdrop.addEventListener('click', closeModal);
+
+modalCopy.addEventListener('click', () => {
+    const notes = JSON.parse(localStorage.getItem('parking_lot_notes') || '[]');
+    const note = notes.find((n) => n.id === currentModalNoteId);
+    if (note) {
+        copyNote(note.text);
+        closeModal();
+        showToast('Copied to clipboard');
+    }
+});
+
+modalDelete.addEventListener('click', () => {
+    if (currentModalNoteId) {
+        deleteNote(currentModalNoteId);
+    }
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.style.display === 'flex') {
+        closeModal();
+    }
+});
+
 // ---------- Toast ----------
 function showToast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     setTimeout(() => toastEl.classList.remove('show'), 2000);
 }
-
-// Expose inline handlers to global scope
-window.copyNote = copyNote;
-window.deleteNote = deleteNote;

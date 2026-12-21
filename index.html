@@ -76,6 +76,28 @@
         </div>
     </div>
 
+    <!-- Detail Modal -->
+    <div id="note-modal" class="modal" style="display:none;">
+        <div class="modal-backdrop" id="modal-backdrop"></div>
+        <div class="modal-card card">
+            <div class="modal-header">
+                <h2 id="modal-title">Note</h2>
+                <button id="modal-close" class="modal-close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="modal-text" class="modal-text"></div>
+                <div class="modal-meta">
+                    <span id="modal-date"></span>
+                    <span id="modal-length"></span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="modal-copy" class="btn-outline">Copy Transcription</button>
+                <button id="modal-delete" class="btn-delete-outline">Delete Note</button>
+            </div>
+        </div>
+    </div>
+
     <div id="toast" class="toast"></div>
 
     <script src="script.js"></script>
