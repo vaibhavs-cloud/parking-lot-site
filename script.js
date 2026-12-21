@@ -2,8 +2,8 @@
 const VALID_USERNAME = 'user';
 const VALID_PASSWORD = 'pass';
 
-// Cloudflare Worker proxies Groq — key lives in Worker, not in repo
-const WORKER_URL = 'https://transcribe-proxy.drpg-vedit.workers.dev/transcribe';
+const GROQ_API_KEY = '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';
+const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/audio/transcriptions';
 
 const loginScreen = document.getElementById('login-screen');
 const appScreen = document.getElementById('app-screen');
@@ -78,12 +78,13 @@ async function transcribeAudio(blob) {
 
     let text = '';
     try {
-        const response = await fetch(WORKER_URL, {
+        const response = await fetch(GROQ_ENDPOINT, {
             method: 'POST',
+            headers: { Authorization: `Bearer ${GROQ_API_KEY}` },
             body: formData
         });
 
-        if (!response.ok) throw new Error(`Worker error: ${response.status}`);
+        if (!response.ok) throw new Error(`Groq error: ${response.status}`);
         const data = await response.json();
         text = data.text || '(no transcription)';
     } catch (err) {
