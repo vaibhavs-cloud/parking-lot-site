@@ -2,7 +2,9 @@
 const VALID_USERNAME = 'user';
 const VALID_PASSWORD = 'pass';
 
-const GROQ_API_KEY = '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';
+// Paste your Groq API key below if you want real transcription.
+// The key is NOT saved anywhere — it lives only in this browser session.
+let GROQ_API_KEY = '';
 const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/audio/transcriptions';
 
 const loginScreen = document.getElementById('login-screen');
@@ -117,3 +119,13 @@ function renderNotes() {
         notesList.appendChild(li);
     });
 }
+
+// Runtime key input — memory only, never saved
+const keyInput = document.createElement('input');
+keyInput.type = 'password';
+keyInput.placeholder = 'Paste Groq API key (optional)';
+keyInput.style.cssText = 'width:100%;padding:0.875rem;margin:0.75rem 0;border:1px solid #d1d1d6;border-radius:12px;font-size:1rem;outline:none;';
+keyInput.addEventListener('input', (e) => {
+    GROQ_API_KEY = e.target.value;
+});
+document.getElementById('mike-section').appendChild(keyInput);
