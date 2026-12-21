@@ -2,32 +2,81 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Mike Voice Recorder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Notes – Parking Lot</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="login-screen">
-        <h2>Login</h2>
-        <form id="login-form">
-            <input type="text" id="username" placeholder="Username" required>
-            <input type="password" id="password" placeholder="Password" required>
-            <button type="submit">Login</button>
-        </form>
+    <div id="login-screen" class="screen active">
+        <div class="card">
+            <div class="app-header">
+                <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                <div class="app-title">
+                    <h1>Voice Notes</h1>
+                    <p class="subtitle">Parking Lot</p>
+                </div>
+            </div>
+            <h2 class="login-heading">Login</h2>
+            <form id="login-form">
+                <input type="text" id="username" placeholder="Username" autocomplete="username" required>
+                <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+                <button type="submit" class="btn-primary">Continue</button>
+            </form>
+        </div>
     </div>
 
-    <div id="app-screen" style="display:none;">
-        <header>
-            <h1>Mike</h1>
-        </header>
-        <section id="mike-section">
-            <img id="mike-img" src="https://via.placeholder.com/300x200?text=Mike" alt="Mike">
-            <button id="record-btn">Start Recording</button>
-        </section>
-        <section id="notes-section">
-            <h2>Notes</h2>
-            <ul id="notes-list"></ul>
-        </section>
+    <div id="app-screen" class="screen" style="display:none;">
+        <div class="app-shell">
+            <header class="app-header">
+                <div class="header-left">
+                    <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                    <div class="app-title">
+                        <h1>Voice Notes</h1>
+                        <p class="subtitle">Parking Lot</p>
+                    </div>
+                </div>
+                <div id="key-indicator" class="key-indicator inactive">
+                    <span class="key-dot"></span>
+                    <span>Key not set</span>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <section class="record-card card">
+                    <div class="mic-wrapper">
+                        <div class="waveform" id="waveform">
+                            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        </div>
+                        <button id="record-btn" class="btn-record" aria-label="Record">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                            <span class="btn-text">Start Recording</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section class="notes-card card">
+                    <div class="section-header">
+                        <h2>Notes</h2>
+                        <span class="notes-count" id="notes-count">0</span>
+                    </div>
+                    <div id="empty-state" class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                        <p>No notes yet. Record your first thought.</p>
+                    </div>
+                    <ul id="notes-list" class="notes-list"></ul>
+                </section>
+            </main>
+
+            <aside class="key-card card">
+                <h3>Transcription Key</h3>
+                <p class="key-hint">Paste your Groq API key to enable real voice-to-text. Not saved anywhere.</p>
+                <input type="password" id="groq-key" placeholder="sk-…" class="key-input">
+                <p class="key-hint">Key lives in memory only. Refresh clears it.</p>
+            </aside>
+        </div>
     </div>
+
+    <div id="toast" class="toast"></div>
 
     <script src="script.js"></script>
 </body>

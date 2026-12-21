@@ -2,23 +2,30 @@
 const VALID_USERNAME = 'user';
 const VALID_PASSWORD = 'pass';
 
-// Paste your Groq API key below if you want real transcription.
-// The key is NOT saved anywhere — it lives only in this browser session.
+// Groq key lives only in browser memory — never saved to disk or repo
 let GROQ_API_KEY = '';
 const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/audio/transcriptions';
 
+// DOM
 const loginScreen = document.getElementById('login-screen');
 const appScreen = document.getElementById('app-screen');
 const loginForm = document.getElementById('login-form');
 const usernameInput = document.getElementById('username');
 const passwordInput = document.getElementById('password');
 const recordBtn = document.getElementById('record-btn');
-const mikeImg = document.getElementById('mike-img');
+const btnText = recordBtn.querySelector('.btn-text');
+const waveform = document.getElementById('waveform');
 const notesList = document.getElementById('notes-list');
+const emptyState = document.getElementById('empty-state');
+const notesCount = document.getElementById('notes-count');
+const keyInput = document.getElementById('groq-key');
+const keyIndicator = document.getElementById('key-indicator');
+const toastEl = document.getElementById('toast');
 
 let mediaRecorder;
 let audioChunks = [];
 
+// ---------- Auth ----------
 loginForm.addEventListener('submit', (e) => {
     e.preventDefault();
     if (usernameInput.value === VALID_USERNAME && passwordInput.value === VALID_PASSWORD) {
@@ -30,6 +37,14 @@ loginForm.addEventListener('submit', (e) => {
     }
 });
 
+// ---------- Runtime key ----------
+keyInput.addEventListener('input', (e) => {
+    GROQ_API_KEY = e.target.value.trim();
+    keyIndicator.classList.toggle('active', !!GROQ_API_KEY);
+    keyIndicator.querySelector('span').textContent = GROQ_API_KEY ? 'Key set' : 'Key not set';
+});
+
+// ---------- Recording ----------
 async function startRecording() {
     try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -41,17 +56,21 @@ async function startRecording() {
         };
 
         mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach(t => t.stop());
+            stream.getTracks().forEach((t) => t.stop());
+            waveform.classList.remove('active');
             const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+            recordBtn.classList.remove('recording');
+            btnText.textContent = 'Transcribing…';
             recordBtn.disabled = true;
-            recordBtn.textContent = 'Transcribing…';
             await transcribeAudio(audioBlob);
             recordBtn.disabled = false;
-            recordBtn.textContent = 'Start Recording';
+            btnText.textContent = 'Start Recording';
         };
 
         mediaRecorder.start();
-        recordBtn.textContent = 'Recording…';
+        recordBtn.classList.add('recording');
+        waveform.classList.add('active');
+        btnText.textContent = 'Recording…';
     } catch (err) {
         alert('Microphone access denied');
         console.error(err);
@@ -72,6 +91,7 @@ recordBtn.addEventListener('click', () => {
     }
 });
 
+// ---------- Transcription ----------
 async function transcribeAudio(blob) {
     const formData = new FormData();
     formData.append('file', blob, 'recording.webm');
@@ -83,7 +103,7 @@ async function transcribeAudio(blob) {
         const response = await fetch(GROQ_ENDPOINT, {
             method: 'POST',
             headers: { Authorization: `Bearer ${GROQ_API_KEY}` },
-            body: formData
+            body: formData,
         });
 
         if (!response.ok) throw new Error(`Groq error: ${response.status}`);
@@ -98,6 +118,7 @@ async function transcribeAudio(blob) {
     renderNotes();
 }
 
+// ---------- Notes ----------
 function saveNote(text) {
     const notes = JSON.parse(localStorage.getItem('parking_lot_notes') || '[]');
     const title = text.split(/\s+/).slice(0, 6).join(' ') || 'Recording';
@@ -105,27 +126,69 @@ function saveNote(text) {
         id: Date.now(),
         title: title,
         text: text,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
     });
     localStorage.setItem('parking_lot_notes', JSON.stringify(notes));
 }
 
+function deleteNote(id) {
+    let notes = JSON.parse(localStorage.getItem('parking_lot_notes') || '[]');
+    notes = notes.filter((n) => n.id !== id);
+    localStorage.setItem('parking_lot_notes', JSON.stringify(notes));
+    renderNotes();
+    showToast('Note deleted');
+}
+
+function copyNote(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        showToast('Copied to clipboard');
+    });
+}
+
 function renderNotes() {
     const notes = JSON.parse(localStorage.getItem('parking_lot_notes') || '[]');
+    notesCount.textContent = notes.length;
+
+    if (notes.length === 0) {
+        emptyState.style.display = 'flex';
+        notesList.innerHTML = '';
+        return;
+    }
+
+    emptyState.style.display = 'none';
     notesList.innerHTML = '';
-    notes.forEach(note => {
+
+    notes.forEach((note) => {
         const li = document.createElement('li');
-        li.innerHTML = `<strong>${note.title}</strong><br>${note.text}<br><small>${new Date(note.createdAt).toLocaleString()}</small>`;
+        li.className = 'note-item';
+        li.innerHTML = `
+            <div class="note-title">${escapeHtml(note.title)}</div>
+            <div class="note-text">${escapeHtml(note.text)}</div>
+            <div class="note-meta">
+                <span>${new Date(note.createdAt).toLocaleString()}</span>
+                <div class="note-actions">
+                    <button class="btn-copy" title="Copy" onclick="copyNote(${JSON.stringify(note.text)})">⧉</button>
+                    <button class="btn-delete" title="Delete" onclick="deleteNote(${note.id})">×</button>
+                </div>
+            </div>
+        `;
         notesList.appendChild(li);
     });
 }
 
-// Runtime key input — memory only, never saved
-const keyInput = document.createElement('input');
-keyInput.type = 'password';
-keyInput.placeholder = 'Paste Groq API key (optional)';
-keyInput.style.cssText = 'width:100%;padding:0.875rem;margin:0.75rem 0;border:1px solid #d1d1d6;border-radius:12px;font-size:1rem;outline:none;';
-keyInput.addEventListener('input', (e) => {
-    GROQ_API_KEY = e.target.value;
-});
-document.getElementById('mike-section').appendChild(keyInput);
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
+// ---------- Toast ----------
+function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(() => toastEl.classList.remove('show'), 2000);
+}
+
+// Expose inline handlers to global scope
+window.copyNote = copyNote;
+window.deleteNote = deleteNote;
