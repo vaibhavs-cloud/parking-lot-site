@@ -2,10 +2,8 @@
 const VALID_USERNAME = 'user';
 const VALID_PASSWORD = 'pass';
 
-// Groq key is NOT hardcoded — paste it at runtime in the app if you want real transcription.
-let GROQ_API_KEY = '';
-const GROQ_ENDPOINT = 'https://api.groq.com/openai/v1/audio/transcriptions';
-const WORKER_URL = 'https://transcribe-proxy.60d867f2eaa9a1dababb2d248d2768aa.workers.dev/transcribe';
+// Cloudflare Worker proxies Groq — key lives in Worker, not in repo
+const WORKER_URL = 'https://transcribe-proxy.drpg-vedit.workers.dev/transcribe';
 
 const loginScreen = document.getElementById('login-screen');
 const appScreen = document.getElementById('app-screen');
@@ -73,30 +71,24 @@ recordBtn.addEventListener('click', () => {
 });
 
 async function transcribeAudio(blob) {
+    const formData = new FormData();
+    formData.append('file', blob, 'recording.webm');
+    formData.append('model', 'whisper-large-v3');
+    formData.append('response_format', 'json');
+
     let text = '';
+    try {
+        const response = await fetch(WORKER_URL, {
+            method: 'POST',
+            body: formData
+        });
 
-    if (GROQ_API_KEY) {
-        const formData = new FormData();
-        formData.append('file', blob, 'recording.webm');
-        formData.append('model', 'whisper-large-v3');
-        formData.append('response_format', 'json');
-
-        try {
-            const response = await fetch(WORKER_URL, {
-                method: 'POST',
-                body: formData
-            });
-
-            if (!response.ok) throw new Error(`Worker error: ${response.status}`);
-            const data = await response.json();
-            text = data.text || '(no transcription)';
-        } catch (err) {
-            console.error('Transcription failed', err);
-            text = '(transcription unavailable – try again)';
-        }
-    } else {
-        await new Promise(r => setTimeout(r, 1500));
-        text = 'Demo mode: add your Groq API key in the app to enable real voice-to-text.';
+        if (!response.ok) throw new Error(`Worker error: ${response.status}`);
+        const data = await response.json();
+        text = data.text || '(no transcription)';
+    } catch (err) {
+        console.error('Transcription failed', err);
+        text = '(transcription unavailable – try again)';
     }
 
     saveNote(text);
@@ -124,13 +116,3 @@ function renderNotes() {
         notesList.appendChild(li);
     });
 }
-
-// Runtime key input (not saved anywhere, memory only)
-const keyInput = document.createElement('input');
-keyInput.type = 'password';
-keyInput.placeholder = 'Paste Groq API key (optional)';
-keyInput.style.cssText = 'width:100%;padding:0.875rem;margin:0.75rem 0;border:1px solid #d1d1d6;border-radius:12px;font-size:1rem;outline:none;';
-keyInput.addEventListener('input', (e) => {
-    GROQ_API_KEY = e.target.value;
-});
-document.getElementById('mike-section').appendChild(keyInput);
